@@ -33,10 +33,13 @@ app.get('/api/health', (req, res) => {
     3: 'disconnecting',
   };
 
-  res.status(200).json({
-    success: true,
-    message: 'BugTrack API is running',
-    database: dbStates[mongoose.connection.readyState] || 'unknown',
+  const state = dbStates[mongoose.connection.readyState] || 'unknown';
+  const healthy = mongoose.connection.readyState === 1;
+
+  res.status(healthy ? 200 : 503).json({
+    success: healthy,
+    message: healthy ? 'BugTrack API is running' : 'BugTrack API is unavailable',
+    database: state,
   });
 });
 
@@ -50,11 +53,16 @@ app.use(errorHandler);
 
 // Connect to MongoDB Atlas, then start the HTTP server
 const startServer = async () => {
-  await connectDB();
+  try {
+    await connectDB();
 
-  app.listen(PORT, () => {
-    console.log(`BugTrack backend server running on http://localhost:${PORT}`);
-  });
+    app.listen(PORT, () => {
+      console.log(`BugTrack backend server running on http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error('Server startup failed:', error.message);
+    process.exitCode = 1;
+  }
 };
 
 startServer();

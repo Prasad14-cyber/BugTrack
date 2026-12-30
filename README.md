@@ -50,7 +50,18 @@ bug track/
 ├── README.md
 ├── docs/
 │   └── screenshots/
-│       └── dashboard.png
+│       ├── dashboard.png
+│       └── codezero-activities/
+│           ├── activity-1-project-review-prompt.jpeg
+│           ├── activity-1-project-review-findings.jpeg
+│           ├── activity-2-backend-validation-prompt.jpeg
+│           ├── activity-2-backend-validation-summary.jpeg
+│           ├── activity-3-error-handling-prompt.jpeg
+│           ├── activity-3-error-handling-summary.jpeg
+│           ├── activity-4-api-testing-prompt.jpeg
+│           ├── activity-4-api-testing-results.jpeg
+│           ├── activity-5-final-audit-prompt.jpeg
+│           └── activity-5-final-audit-results.jpeg
 ├── backend/
 │   ├── .env.example
 │   ├── package.json
@@ -171,6 +182,44 @@ npm run dev
 Then open **http://localhost:5173** in your browser.
 
 Vite automatically proxies requests from `/api` to `http://localhost:5000`.
+
+---
+
+## CodeZero Development Activities
+
+As part of the **Frigga Cloud Labs Software Developer Intern** assessment, **CodeZero** (with **GitHub Copilot** as AI provider inside VS Code) was used across five structured engineering activities to review, harden, test, and audit BugTrack.
+
+All screenshots below are preserved directly in [`docs/screenshots/codezero-activities/`](docs/screenshots/codezero-activities/).
+
+| Activity | Scope | Evidence Screenshots |
+| --- | --- | --- |
+| **Activity 1: Project Review** | Read-only architecture, security, error-handling, and code-quality review of the BugTrack MERN codebase (no files modified). | [Prompt & Execution](docs/screenshots/codezero-activities/activity-1-project-review-prompt.jpeg) · [Findings & Summary](docs/screenshots/codezero-activities/activity-1-project-review-findings.jpeg) |
+| **Activity 2: Backend Validation** | Inspected and strengthened request validation across `backend/controllers/bugController.js` and `backend/models/Bug.js` (type checks, field limits, whitespace trimming, enum checks, and empty-update rejection). | [Prompt & Execution](docs/screenshots/codezero-activities/activity-2-backend-validation-prompt.jpeg) · [Summary of Changes](docs/screenshots/codezero-activities/activity-2-backend-validation-summary.jpeg) |
+| **Activity 3: Error Handling** | Audited and improved error handling in `db.js`, `server.js`, `errorHandler.js`, `bugController.js`, `App.jsx`, and `BugTable.jsx` (startup error propagation, HTTP `503`/`413`/`500` responses, strict 24-hex ObjectId checks, and independent per-row update tracking). | [Prompt & Execution](docs/screenshots/codezero-activities/activity-3-error-handling-prompt.jpeg) · [Summary of Changes](docs/screenshots/codezero-activities/activity-3-error-handling-summary.jpeg) |
+| **Activity 4: API Testing** | Executed REST endpoint checks against the running backend (`localhost:5000`), verifying CRUD, validation, and error responses. No tested endpoint failed; untested edge cases were explicitly documented. | [Prompt & Execution](docs/screenshots/codezero-activities/activity-4-api-testing-prompt.jpeg) · [Results & Untested Cases](docs/screenshots/codezero-activities/activity-4-api-testing-results.jpeg) |
+| **Activity 5: Final Project Audit** | Read-only final audit covering project structure, security, `.env`/`.gitignore`, `README.md`, API documentation, and GitHub readiness (`Prasad14-cyber/BugTrack`). | [Prompt & Execution](docs/screenshots/codezero-activities/activity-5-final-audit-prompt.jpeg) · [Checklist & Remaining Issues](docs/screenshots/codezero-activities/activity-5-final-audit-results.jpeg) |
+
+### Activity Screenshots Preview
+
+#### Activity 1 — Project Review
+![Activity 1 Project Review Prompt](docs/screenshots/codezero-activities/activity-1-project-review-prompt.jpeg)
+![Activity 1 Project Review Findings](docs/screenshots/codezero-activities/activity-1-project-review-findings.jpeg)
+
+#### Activity 2 — Backend Validation
+![Activity 2 Backend Validation Prompt](docs/screenshots/codezero-activities/activity-2-backend-validation-prompt.jpeg)
+![Activity 2 Backend Validation Summary](docs/screenshots/codezero-activities/activity-2-backend-validation-summary.jpeg)
+
+#### Activity 3 — Error Handling
+![Activity 3 Error Handling Prompt](docs/screenshots/codezero-activities/activity-3-error-handling-prompt.jpeg)
+![Activity 3 Error Handling Summary](docs/screenshots/codezero-activities/activity-3-error-handling-summary.jpeg)
+
+#### Activity 4 — API Testing
+![Activity 4 API Testing Prompt](docs/screenshots/codezero-activities/activity-4-api-testing-prompt.jpeg)
+![Activity 4 API Testing Results](docs/screenshots/codezero-activities/activity-4-api-testing-results.jpeg)
+
+#### Activity 5 — Final Project Audit
+![Activity 5 Final Project Audit Prompt](docs/screenshots/codezero-activities/activity-5-final-audit-prompt.jpeg)
+![Activity 5 Final Project Audit Results](docs/screenshots/codezero-activities/activity-5-final-audit-results.jpeg)
 
 ---
 

@@ -54,8 +54,10 @@ export default function App() {
   // Loading & error states
   const [statsLoading, setStatsLoading] = useState(true);
   const [bugsLoading, setBugsLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [updatingId, setUpdatingId] = useState(null);
+  const [statsError, setStatsError] = useState('');
+  const [bugsError, setBugsError] = useState('');
+  const error = statsError || bugsError;
+  const [updatingIds, setUpdatingIds] = useState(() => new Set());
 
   // Search & filters
   const [search, setSearch] = useState('');
@@ -72,6 +74,7 @@ export default function App() {
 
   // Tracks the latest bugs fetch so rapid filter changes don't show stale data
   const bugsRequestIdRef = useRef(0);
+  const statsRequestIdRef = useRef(0);
 
   // Subtle inline notification banner
   const [toast, setToast] = useState(null);
@@ -95,21 +98,28 @@ export default function App() {
   }, [search]);
 
   const loadStats = useCallback(async () => {
+    const requestId = ++statsRequestIdRef.current;
     setStatsLoading(true);
     try {
       const data = await fetchDashboardStats();
-      setStats(data);
+      if (requestId === statsRequestIdRef.current) {
+        setStats(data);
+        setStatsError('');
+      }
     } catch (err) {
-      setError(getErrorMessage(err));
+      if (requestId === statsRequestIdRef.current) {
+        setStatsError(getErrorMessage(err));
+      }
     } finally {
-      setStatsLoading(false);
+      if (requestId === statsRequestIdRef.current) {
+        setStatsLoading(false);
+      }
     }
   }, []);
 
   const loadBugs = useCallback(async () => {
     const requestId = ++bugsRequestIdRef.current;
     setBugsLoading(true);
-    setError('');
     try {
       const data = await fetchBugs({
         search: debouncedSearch,
@@ -119,10 +129,11 @@ export default function App() {
       // Only apply results from the most recent request
       if (requestId === bugsRequestIdRef.current) {
         setBugs(data);
+        setBugsError('');
       }
     } catch (err) {
       if (requestId === bugsRequestIdRef.current) {
-        setError(getErrorMessage(err));
+        setBugsError(getErrorMessage(err));
       }
     } finally {
       if (requestId === bugsRequestIdRef.current) {
@@ -140,6 +151,16 @@ export default function App() {
   useEffect(() => {
     loadBugs();
   }, [loadBugs]);
+
+  useEffect(() => {
+    if (!viewingBug) return;
+    const currentBug = bugs.find((bug) => bug._id === viewingBug._id);
+    if (!currentBug) {
+      setViewingBug(null);
+    } else if (currentBug !== viewingBug) {
+      setViewingBug(currentBug);
+    }
+  }, [bugs, viewingBug]);
 
   const refreshAll = useCallback(async () => {
     await Promise.all([loadStats(), loadBugs()]);
@@ -228,7 +249,7 @@ export default function App() {
   };
 
   const handleQuickStatusChange = async (id, newStatus) => {
-    setUpdatingId(id);
+    setUpdatingIds((previous) => new Set(previous).add(id));
     try {
       const updated = await updateBugStatusOrPriority(id, { status: newStatus });
       showToast(`${updated.bugId} marked as ${newStatus}.`);
@@ -236,12 +257,16 @@ export default function App() {
     } catch (err) {
       showToast(getErrorMessage(err), 'error');
     } finally {
-      setUpdatingId(null);
+      setUpdatingIds((previous) => {
+        const next = new Set(previous);
+        next.delete(id);
+        return next;
+      });
     }
   };
 
   const handleQuickPriorityChange = async (id, newPriority) => {
-    setUpdatingId(id);
+    setUpdatingIds((previous) => new Set(previous).add(id));
     try {
       const updated = await updateBugStatusOrPriority(id, { priority: newPriority });
       showToast(`${updated.bugId} priority set to ${newPriority}.`);
@@ -249,7 +274,11 @@ export default function App() {
     } catch (err) {
       showToast(getErrorMessage(err), 'error');
     } finally {
-      setUpdatingId(null);
+      setUpdatingIds((previous) => {
+        const next = new Set(previous);
+        next.delete(id);
+        return next;
+      });
     }
   };
 
@@ -374,7 +403,7 @@ export default function App() {
             <BugTable
               bugs={bugs}
               loading={bugsLoading}
-              updatingId={updatingId}
+              updatingIds={updatingIds}
               hasActiveFilters={hasActiveFilters}
               onView={setViewingBug}
               onEdit={handleOpenEditBug}

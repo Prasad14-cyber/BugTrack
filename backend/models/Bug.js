@@ -3,6 +3,12 @@ const Counter = require('./Counter');
 
 const PRIORITY_VALUES = ['Low', 'Medium', 'High', 'Critical'];
 const STATUS_VALUES = ['Open', 'In Progress', 'Resolved', 'Closed'];
+const BUG_FIELD_LIMITS = {
+  title: { min: 3, max: 150 },
+  description: { min: 5, max: 2000 },
+  projectName: { max: 100 },
+  assignedDeveloper: { max: 100 },
+};
 
 const bugSchema = new mongoose.Schema(
   {
@@ -29,6 +35,7 @@ const bugSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Project name is required'],
       trim: true,
+      minlength: [1, 'Project name is required'],
       maxlength: [100, 'Project name cannot exceed 100 characters'],
     },
     priority: {
@@ -89,3 +96,4 @@ const Bug = mongoose.model('Bug', bugSchema);
 module.exports = Bug;
 module.exports.PRIORITY_VALUES = PRIORITY_VALUES;
 module.exports.STATUS_VALUES = STATUS_VALUES;
+module.exports.BUG_FIELD_LIMITS = BUG_FIELD_LIMITS;

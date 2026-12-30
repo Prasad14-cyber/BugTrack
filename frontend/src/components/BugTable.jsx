@@ -17,7 +17,7 @@ const formatDate = (dateString) => {
 export default function BugTable({
   bugs,
   loading,
-  updatingId,
+  updatingIds,
   hasActiveFilters,
   onView,
   onEdit,
@@ -81,7 +81,7 @@ export default function BugTable({
         </thead>
         <tbody>
           {bugs.map((bug) => {
-            const isUpdating = updatingId === bug._id;
+            const isUpdating = updatingIds.has(bug._id);
 
             return (
               <tr key={bug._id} className={isUpdating ? 'row-updating' : ''}>

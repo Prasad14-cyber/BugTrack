@@ -10,7 +10,7 @@ const connectDB = async () => {
   if (!uri || uri.includes('<username>') || uri.includes('<password>')) {
     console.error('MongoDB Error: MONGODB_URI is missing or still uses placeholder values.');
     console.error('Please copy backend/.env.example to backend/.env and add your MongoDB Atlas connection string.');
-    process.exit(1);
+    throw new Error('MongoDB configuration is missing or invalid');
   }
 
   try {
@@ -19,7 +19,7 @@ const connectDB = async () => {
   } catch (error) {
     console.error('MongoDB connection failed:', error.message);
     console.error('Tips: Check your username/password, network access (IP whitelist), and connection string in backend/.env.');
-    process.exit(1);
+    throw error;
   }
 };
 
